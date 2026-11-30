@@ -4,7 +4,7 @@ A native Swift app for counting iPhone Duo folds using Shortcuts automations. Ea
 
 ## Build
 
-Open `Tatanda.xcodeproj` with Xcode and the iOS 27.2 SDK (or newer). Select the Tatanda scheme, replace `com.example.tatanda` with your bundle identifier, select your signing team, and run on iPhone Duo. The app has no external package dependencies; FoldCore is the local Swift package.
+Open `Tatanda.xcodeproj` with Xcode and the iOS 27.2 SDK (or newer). Select the Tatanda scheme, select your signing team for `com.nixek.tatanda`, and run on iPhone Duo. The app has no external package dependencies; FoldCore is the local Swift package.
 
 ```sh
 xcodebuild -project Tatanda.xcodeproj -scheme Tatanda \
@@ -45,6 +45,8 @@ Only opening or refreshing the dashboard scans the log, off the main actor. Scan
 
 Each action invocation is an event, including manually invoking an action. Duplicate automations create duplicate entries. There is deliberately no live-sensor counting or inferred catch-up to collide with delayed automations. Missing/disabled automations leave gaps; timestamps describe action execution, which may lag physical movement. The app cannot retrieve folds from before setup.
 
-The Swift core is tested on Linux. iOS UI compilation, App Intents metadata discovery, Shortcuts trigger behavior and delivery, and battery use need validation with Xcode and iPhone Duo. This repository is an implementation ready for that validation, not a device-tested release.
+The Swift core passes tests on Linux and macOS. GitHub Actions has successfully built the iPhone app using Xcode 27.2. Shortcuts discovery and delivery, on-device UI behavior, and battery use still need validation on iPhone Duo.
 
 See [implementation plan](docs/PLAN.md) and [device test checklist](docs/DEVICE_TESTS.md).
+
+For the private GitHub Actions pipeline and direct device installation, see [Build and signing](docs/BUILD_AND_SIGN.md).

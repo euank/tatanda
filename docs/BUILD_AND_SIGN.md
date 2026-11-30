@@ -1,0 +1,34 @@
+# Private Actions build and device signing
+
+Repository: https://github.com/euank/tatanda (private).
+
+`Build Tatanda` uses the `xcode-27` runner and Xcode 27.2, the same build environment used by the personal KeePassium repository. Pushes to main run the Swift core tests and build an unsigned device IPA. A manual run with `sign=true` additionally signs it for registered devices.
+
+```sh
+gh workflow run build.yml -R euank/tatanda -f sign=true
+gh run list -R euank/tatanda
+gh run download RUN_ID -R euank/tatanda -n Tatanda-signed -D output/install
+nix shell nixpkgs#ideviceinstaller -c ideviceinstaller install output/install/Tatanda.ipa
+```
+
+## Apple configuration
+
+- Team: `92L34X9H62` (from the existing KeePassium signing setup).
+- Explicit bundle ID: `com.nixek.tatanda`.
+- Certificate: Apple Development, issued from Tatanda's own key/CSR.
+- Provisioning: iOS App Development profile including the attached iPhone and the new certificate.
+- Developer Mode must be enabled on the phone to run development-signed apps.
+
+The Apple portal must issue the certificate and profile before the signed workflow can succeed. Creating a local key/CSR alone does not complete provisioning.
+
+## Secrets
+
+The private GitHub `signing` environment is restricted to the `main` branch. It needs:
+
+- `APPLE_CERTIFICATE_P12_BASE64`: base64 of the certificate and private key in an encrypted PKCS#12 container.
+- `APPLE_CERTIFICATE_PASSWORD`: its password.
+- `APPLE_PROFILE_BASE64`: base64 of the device provisioning profile.
+
+Signing happens in a separate job with a temporary keychain. Only that job receives these secrets. The workflow checks the profile's app identifier, team, expiration, and device list, and verifies the resulting signature. Build artifacts are retained for seven days. Do not commit certificates, profiles, private keys, passwords, or browser session data.
+
+Local signing material is kept outside the checkout under `~/.local/share/tatanda/signing`, with restricted file permissions. Back it up securely if needed. Renew the certificate/profile before expiration; development signing is not permanent App Store/AltStore distribution.
