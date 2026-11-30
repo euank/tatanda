@@ -1,0 +1,15 @@
+.build/
+.swiftpm/
+DerivedData/
+*.xcuserstate
+xcuserdata/
+.DS_Store
+output/
+.playwright-cli/
+*.p12
+*.p8
+*.mobileprovision
+*.key
+*.cer
+*.csr
+build/

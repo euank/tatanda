@@ -1,0 +1,13 @@
+# Device validation (pending)
+
+- Build with iOS 27.2+ SDK; verify the Record Close and Record Open actions appear in Shortcuts and do not foreground Tatanda.
+- Configure one Run Immediately automation per direction. Verify a physical open/close produces exactly two timestamped records (32 bytes), with one added fold.
+- Repeat while Tatanda is foregrounded, backgrounded, force-quit, and while the phone is locked. Unlock once after reboot; verify errors before first unlock do not report false success.
+- Rapidly open/close several times and compare event counts to actual movement. Check delivery order and timestamp delay. Test partial-open behavior to establish the system trigger's physical definition of open.
+- Manually run only Record Close several times: each invocation must remain recorded even without corresponding opens.
+- Open the dashboard repeatedly without folding: counts must not change. New events while viewing should offer Refresh, with no history scan until requested.
+- Test empty history, large history, all three chart periods, earlier/later pages, midnight, time-zone changes, large Dynamic Type, VoiceOver, dark mode, and both displays.
+- Check write errors with unavailable storage, partial-tail recovery, and corrupt records. Never overwrite valid history as error recovery.
+- Profile Release with Instruments Energy Log and file activity. Verify no polling/background keepalive and fixed-size appends even with a large log. Measure sync cost and automation startup cost.
+
+Personal automations are controlled by the user and OS. Simulator tests alone cannot establish real-device background delivery reliability.

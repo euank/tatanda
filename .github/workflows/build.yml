@@ -1,0 +1,40 @@
+name: Build Tatanda
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+permissions:
+  contents: read
+concurrency:
+  group: build-${{ github.ref }}
+  cancel-in-progress: true
+jobs:
+  build:
+    runs-on: xcode-27
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+        with:
+          persist-credentials: false
+      - name: Select Xcode
+        run: |
+          sudo xcode-select -s /Applications/Xcode_27.2.app/Contents/Developer
+          xcodebuild -version
+      - name: Test core
+        run: swift test
+      - name: Build device app
+        run: |
+          xcodebuild -project Tatanda.xcodeproj -scheme Tatanda \
+            -configuration Release -sdk iphoneos \
+            -destination 'generic/platform=iOS' -derivedDataPath build \
+            CODE_SIGNING_ALLOWED=NO CODE_SIGNING_REQUIRED=NO \
+            CURRENT_PROJECT_VERSION="$GITHUB_RUN_NUMBER"
+          mkdir -p package/Payload
+          cp -R build/Build/Products/Release-iphoneos/Tatanda.app package/Payload/
+          ditto -c -k --sequesterRsrc --keepParent package/Payload Tatanda-unsigned.ipa
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        with:
+          name: Tatanda-unsigned
+          path: Tatanda-unsigned.ipa
+          retention-days: 7
+          if-no-files-found: error

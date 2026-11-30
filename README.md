@@ -1,0 +1,50 @@
+# Tatanda
+
+A native Swift app for counting iPhone Duo folds using Shortcuts automations. Each close counts as one fold; both opens and closes retain timestamps. The dashboard displays today's folds, lifetime folds and opens, recent events, and daily/weekly/monthly charts with earlier/later navigation.
+
+## Build
+
+Open `Tatanda.xcodeproj` with Xcode and the iOS 27.2 SDK (or newer). Select the Tatanda scheme, replace `com.example.tatanda` with your bundle identifier, select your signing team, and run on iPhone Duo. The app has no external package dependencies; FoldCore is the local Swift package.
+
+```sh
+xcodebuild -project Tatanda.xcodeproj -scheme Tatanda \
+  -sdk iphonesimulator -destination 'generic/platform=iOS Simulator' \
+  CODE_SIGNING_ALLOWED=NO build
+swift test
+```
+
+The core can also be tested on Linux:
+
+```sh
+docker run --rm -v "$PWD:/work" -w /work swift:6.2 swift test
+```
+
+## Enable counting
+
+Open the app once, then follow **Set up automatic counting**:
+
+1. In Shortcuts, create an **Opened or Closed** personal automation for **When iPhone is Closed**. Choose **Run Immediately**, add Tatanda → **Record Close**, and save.
+2. Create another for **When iPhone is Opened**, using **Record Open**.
+3. Leave Tatanda, open and close the device, then return and verify both timestamps. Repeat while locked. Create only one automation per direction.
+
+The trigger is reported to require iOS 27.2+. Depending on the Shortcuts UI, use + → Edit → Search → Automation to find it. This setup is user-controlled; the app cannot create personal automations automatically.
+
+## Storage and power
+
+Each action constructs a small store, seeks to the end, appends **16 bytes**, and syncs. It never reads old records or saves a growing array. One million events occupy 16 MB (decimal), excluding filesystem overhead. The OS and flash controller may write blocks and metadata larger than 16 bytes; the guarantee is fixed application record size and no history-dependent write amplification, not exactly 16 physical bytes written.
+
+Record layout: magic `TF` (2 bytes), version `1` (1), state (1; closed=0/open=1), UTC Unix seconds as IEEE-754 Double bits (8, little endian), FNV-1a checksum of the first 12 bytes (4, little endian). The checksum detects accidental corruption; it is not cryptographic authentication.
+
+The shared actor serializes operations within the app process, including concurrent intents. Do not move recording into an extension or another process without adding cross-process locking. A failed append is truncated back to its previous length. An incomplete tail is discarded at next open. Full-record corruption produces a dashboard error and is not silently erased. Each event is synced for durability; sudden power loss remains subject to filesystem guarantees.
+
+History lives in Application Support/Tatanda/events-v1.bin. iOS protection permits access after the first device unlock following reboot. There is no network access, analytics, or location access; normal OS backups may include the file. No continuous background mode or sensor polling is required. Actual energy use still needs measurement on hardware.
+
+Only opening or refreshing the dashboard scans the log, off the main actor. Scanning is O(events), memory is O(days), with the last 20 events retained for display. A recording action marks the visible dashboard stale; it does not scan history. Counts use the current local calendar/time zone at refresh; week boundaries follow that calendar. Lifetime means all recorded history since setup.
+
+## Accuracy and validation limits
+
+Each action invocation is an event, including manually invoking an action. Duplicate automations create duplicate entries. There is deliberately no live-sensor counting or inferred catch-up to collide with delayed automations. Missing/disabled automations leave gaps; timestamps describe action execution, which may lag physical movement. The app cannot retrieve folds from before setup.
+
+The Swift core is tested on Linux. iOS UI compilation, App Intents metadata discovery, Shortcuts trigger behavior and delivery, and battery use need validation with Xcode and iPhone Duo. This repository is an implementation ready for that validation, not a device-tested release.
+
+See [implementation plan](docs/PLAN.md) and [device test checklist](docs/DEVICE_TESTS.md).
