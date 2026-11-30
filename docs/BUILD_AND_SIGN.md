@@ -19,7 +19,7 @@ nix shell nixpkgs#ideviceinstaller -c ideviceinstaller install output/install/Ta
 - Provisioning: iOS App Development profile including the attached iPhone and the new certificate.
 - Developer Mode must be enabled on the phone to run development-signed apps.
 
-The Apple portal must issue the certificate and profile before the signed workflow can succeed. Creating a local key/CSR alone does not complete provisioning.
+Provisioned on November 30, 2026: Apple Development certificate `C3B2HGPPLA` and profile `Tatanda Development CI` (`7F4MX228PS`), including the attached iPhone. Both expire November 30, 2027. The three GitHub environment secrets below are configured.
 
 ## Secrets
 
@@ -32,3 +32,7 @@ The private GitHub `signing` environment is restricted to the `main` branch. It 
 Signing happens in a separate job with a temporary keychain. Only that job receives these secrets. The workflow checks the profile's app identifier, team, expiration, and device list, and verifies the resulting signature. Build artifacts are retained for seven days. Do not commit certificates, profiles, private keys, passwords, or browser session data.
 
 Local signing material is kept outside the checkout under `~/.local/share/tatanda/signing`, with restricted file permissions. Back it up securely if needed. Renew the certificate/profile before expiration; development signing is not permanent App Store/AltStore distribution.
+
+## First verified installation
+
+[Signed Actions run 46351151298](https://github.com/euank/tatanda/actions/runs/46351151298) passed tests, built the device app, signed it, and verified its signature. The resulting IPA was installed successfully over USB on the paired iPhone running iOS 27.2.1 on November 30, 2026. Developer Mode was already enabled. Physical fold automation testing remains a separate on-device check.
