@@ -1,5 +1,7 @@
 # Tatanda
 
+**Note: This is a vibecoded slop app**
+
 A native Swift app for counting iPhone Duo folds using Shortcuts automations. Each close counts as one fold; both opens and closes retain timestamps. The dashboard displays today's folds, lifetime folds and opens, recent events, and daily/weekly/monthly charts with earlier/later navigation.
 
 ## Build
