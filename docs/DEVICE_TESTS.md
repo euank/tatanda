@@ -6,7 +6,9 @@
 - Rapidly open/close several times and compare event counts to actual movement. Check delivery order and timestamp delay. Test partial-open behavior to establish the system trigger's physical definition of open.
 - Manually run only Record Close several times: each invocation must remain recorded even without corresponding opens.
 - Open the dashboard repeatedly without folding: counts must not change. New events while viewing should offer Refresh, with no history scan until requested.
+- Verify Recent events starts collapsed; tap to expand and collapse the list and timestamp explanation. Check the disclosure with VoiceOver and with empty history.
 - Test empty history, large history, all three chart periods, earlier/later pages, midnight, time-zone changes, large Dynamic Type, VoiceOver, dark mode, and both displays.
+- Tap Export all data and save the CSV to Files; verify every event is included regardless of chart period, including more than 20 events and duplicates. Test empty history, cancellation, repeated exports, VoiceOver, and sharing on both displays. Confirm corrupt history shows an export error and no share sheet.
 - Check write errors with unavailable storage, partial-tail recovery, and corrupt records. Never overwrite valid history as error recovery.
 - Profile Release with Instruments Energy Log and file activity. Verify no polling/background keepalive and fixed-size appends even with a large log. Measure sync cost and automation startup cost.
 

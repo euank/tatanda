@@ -1,6 +1,7 @@
 import SwiftUI
 import Charts
 import FoldCore
+import UIKit
 
 struct DashboardView: View {
     @Environment(\.scenePhase) private var scenePhase
@@ -11,7 +12,12 @@ struct DashboardView: View {
     @State private var loading = false
     @State private var needsRefresh = false
     @State private var showSetup = false
+    @State private var showRecentEvents = false
     @State private var now = Date()
+    @State private var exporting = false
+    @State private var exportError: String?
+    @State private var exportURL: URL?
+    @State private var showExport = false
 
     private var end: Date {
         Calendar.current.date(byAdding: period.component, value: -page * 30, to: now) ?? now
@@ -27,6 +33,11 @@ struct DashboardView: View {
                         Text("Recorded by your Shortcuts automations. One close counts as one fold.")
                             .foregroundStyle(.secondary)
                         Button("Set up automatic counting", systemImage: "bolt.fill") { showSetup = true }
+                        Button("Export all data", systemImage: "square.and.arrow.up") {
+                            Task { await exportAllData() }
+                        }
+                        .disabled(exporting || showExport)
+                        if exporting { ProgressView("Preparing export…") }
                     }
                     if let error {
                         Label(error, systemImage: "exclamationmark.triangle")
@@ -65,24 +76,25 @@ struct DashboardView: View {
                                     .font(.caption).foregroundStyle(.secondary)
                             }
                         }
-                        VStack(alignment: .leading, spacing: 12) {
-                            Text("Recent events").font(.headline)
-                            if stats.recent.isEmpty {
-                                Text("No events yet. Set up both automations, then open and close your iPhone.")
-                                    .foregroundStyle(.secondary)
-                            }
-                            ForEach(Array(stats.recent.reversed().enumerated()), id: \.offset) { _, event in
-                                HStack {
-                                    Label(event.state == .closed ? "Closed" : "Opened",
-                                          systemImage: event.state == .closed ? "rectangle.compress.vertical" : "rectangle.expand.vertical")
-                                    Spacer()
-                                    Text(event.date.formatted(date: .abbreviated, time: .standard))
-                                        .font(.caption).foregroundStyle(.secondary)
+                        DisclosureGroup("Recent events", isExpanded: $showRecentEvents) {
+                            VStack(alignment: .leading, spacing: 12) {
+                                if stats.recent.isEmpty {
+                                    Text("No events yet. Set up both automations, then open and close your iPhone.")
+                                        .foregroundStyle(.secondary)
+                                }
+                                ForEach(Array(stats.recent.reversed().enumerated()), id: \.offset) { _, event in
+                                    HStack {
+                                        Label(event.state == .closed ? "Closed" : "Opened",
+                                              systemImage: event.state == .closed ? "rectangle.compress.vertical" : "rectangle.expand.vertical")
+                                        Spacer()
+                                        Text(event.date.formatted(date: .abbreviated, time: .standard))
+                                            .font(.caption).foregroundStyle(.secondary)
+                                    }
                                 }
                             }
+                            Text("Timestamps reflect when the automation action runs. Counts start at setup; disabled or failed automations leave gaps. Pull to refresh after testing an automation.")
+                                .font(.footnote).foregroundStyle(.secondary)
                         }
-                        Text("Timestamps reflect when the automation action runs. Counts start at setup; disabled or failed automations leave gaps. Pull to refresh after testing an automation.")
-                            .font(.footnote).foregroundStyle(.secondary)
                     } else if loading { ProgressView("Reading fold history…") }
                 }
                 .padding()
@@ -110,6 +122,17 @@ struct DashboardView: View {
                 }
             }
             .sheet(isPresented: $showSetup) { SetupView() }
+            .sheet(isPresented: $showExport, onDismiss: removeExport) {
+                if let exportURL { ExportShareSheet(url: exportURL) }
+            }
+            .alert("Couldn’t export history", isPresented: Binding(
+                get: { exportError != nil },
+                set: { if !$0 { exportError = nil } }
+            )) {
+                Button("OK", role: .cancel) { exportError = nil }
+            } message: {
+                Text(exportError ?? "")
+            }
         }
     }
 
@@ -136,4 +159,31 @@ struct DashboardView: View {
             self.error = "Couldn’t read fold history: \(error.localizedDescription)"
         }
     }
+
+    @MainActor private func exportAllData() async {
+        guard !exporting, !showExport else { return }
+        exporting = true
+        defer { exporting = false }
+        do {
+            exportURL = try await Storage.store.exportCSV()
+            showExport = true
+        } catch {
+            exportError = error.localizedDescription
+        }
+    }
+
+    private func removeExport() {
+        if let exportURL { try? FileManager.default.removeItem(at: exportURL) }
+        exportURL = nil
+    }
+}
+
+private struct ExportShareSheet: UIViewControllerRepresentable {
+    let url: URL
+
+    func makeUIViewController(context: Context) -> UIActivityViewController {
+        UIActivityViewController(activityItems: [url], applicationActivities: nil)
+    }
+
+    func updateUIViewController(_ controller: UIActivityViewController, context: Context) {}
 }

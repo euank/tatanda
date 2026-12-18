@@ -122,4 +122,57 @@ final class FoldCoreTests: XCTestCase {
         XCTAssertEqual(stats.recent.count, 20)
         XCTAssertEqual(try Data(contentsOf: url).count, 1600)
     }
+
+    func testCSVExportsAllEventsAndPreservesHistory() async throws {
+        let url = try temporaryURL()
+        let store = FoldStore(url: url)
+        // Beyond the recent-event limit, with duplicates and fractional timestamps.
+        let events = (0..<45).map { index in
+            FoldEvent(state: index.isMultiple(of: 3) ? .open : .closed,
+                      date: Date(timeIntervalSince1970: 1_790_000_000.123456 + Double(index / 2)))
+        }
+        for event in events { try await store.record(event.state, at: event.date) }
+        let before = try Data(contentsOf: url)
+        let exported = try await store.exportCSV()
+        defer { try? FileManager.default.removeItem(at: exported) }
+        let rows = try String(contentsOf: exported, encoding: .utf8).components(separatedBy: "\r\n")
+        XCTAssertEqual(rows.first, "state,timestamp_unix_seconds")
+        XCTAssertEqual(rows.last, "")
+        XCTAssertEqual(rows.count, events.count + 2)
+        for (row, event) in zip(rows.dropFirst(), events) {
+            let fields = row.split(separator: ",")
+            XCTAssertEqual(fields.count, 2)
+            XCTAssertEqual(String(fields[0]), event.state == .closed ? "closed" : "open")
+            XCTAssertEqual(try XCTUnwrap(Double(fields[1])), event.date.timeIntervalSince1970)
+        }
+        XCTAssertEqual(try Data(contentsOf: url), before)
+        try await store.record(.closed)
+        let stats = try await store.statistics()
+        XCTAssertEqual(stats.lifetime + stats.opens, events.count + 1)
+    }
+
+    func testCSVEmptyHistoryHasHeader() async throws {
+        let store = FoldStore(url: try temporaryURL())
+        let exported = try await store.exportCSV()
+        defer { try? FileManager.default.removeItem(at: exported) }
+        XCTAssertEqual(try String(contentsOf: exported, encoding: .utf8),
+                       "state,timestamp_unix_seconds\r\n")
+    }
+
+    func testCSVRejectsCorruptHistoryWithoutChangingIt() async throws {
+        let url = try temporaryURL()
+        let store = FoldStore(url: url)
+        try await store.record(.open)
+        var data = try Data(contentsOf: url)
+        data[5] ^= 0xff
+        try data.write(to: url)
+        do {
+            let exported = try await store.exportCSV()
+            try? FileManager.default.removeItem(at: exported)
+            XCTFail("Corrupt history must not produce a successful export")
+        } catch EventLog.LogError.corruptRecord {
+            // Expected: never offer a partial export as complete history.
+        }
+        XCTAssertEqual(try Data(contentsOf: url), data)
+    }
 }

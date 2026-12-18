@@ -46,7 +46,7 @@ public final class EventLog {
         }
     }
 
-    /// Streaming scan only for dashboard refresh. Memory does not grow with event count.
+    /// Streaming scan for dashboard refresh or export. Memory does not grow with event count.
     public func scan(_ visit: (FoldEvent) throws -> Void) throws {
         try handle.seek(toOffset: 0)
         while let data = try handle.read(upToCount: 16), !data.isEmpty {
