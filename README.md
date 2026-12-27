@@ -4,6 +4,8 @@
 
 A native Swift app for counting iPhone Duo folds using Shortcuts automations. Each close counts as one fold; both opens and closes retain timestamps. The dashboard displays today's folds, lifetime folds and opens, recent events, and daily/weekly/monthly charts with earlier/later navigation.
 
+**Average folds per day** divides folds before today by the number of local calendar days from the earliest recorded event (open or close) through yesterday. Days with zero folds count toward the average; today and future-dated events do not. It shows “—” until there is a past day of history, then displays one decimal place. This uses all history, independently of the chart period, and cannot distinguish days without folding from gaps caused by disabled automations.
+
 ## Install with TestFlight
 
 The TestFlight distribution workflow and one-time Apple/GitHub setup are documented in [TestFlight setup](docs/TESTFLIGHT.md). Once configured, install and update through Apple’s TestFlight app.

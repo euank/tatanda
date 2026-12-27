@@ -110,6 +110,46 @@ final class FoldCoreTests: XCTestCase {
         XCTAssertEqual(stats.buckets(period: .day, endingAt: date("2026-11-02T12:00:00Z"), count: 3).map(\.count), [0, 2, 0])
     }
 
+    func testAverageIncludesEmptyDaysAndExcludesTodayAndFuture() throws {
+        var stats = Statistics(calendar: utcCalendar())
+        // Recording order need not be chronological. An opening starts history too.
+        stats.add(FoldEvent(state: .closed, date: date("2026-11-03T12:00:00Z")))
+        stats.add(FoldEvent(state: .closed, date: date("2026-11-03T13:00:00Z")))
+        stats.add(FoldEvent(state: .open, date: date("2026-11-01T23:00:00Z")))
+        stats.add(FoldEvent(state: .closed, date: date("2026-11-04T00:00:00Z")))
+        stats.add(FoldEvent(state: .closed, date: date("2026-11-05T12:00:00Z")))
+        let average = try XCTUnwrap(stats.averageFoldsPerDay(at: date("2026-11-04T12:00:00Z")))
+        XCTAssertEqual(average, 2.0 / 3.0, accuracy: 0.000001)
+    }
+
+    func testAverageRequiresPastHistoryAndAllowsZeroFolds() {
+        let now = date("2026-11-04T12:00:00Z")
+        var stats = Statistics(calendar: utcCalendar())
+        XCTAssertNil(stats.averageFoldsPerDay(at: now))
+        stats.add(FoldEvent(state: .closed, date: date("2026-11-05T12:00:00Z")))
+        XCTAssertNil(stats.averageFoldsPerDay(at: now))
+        stats.add(FoldEvent(state: .closed, date: date("2026-11-04T01:00:00Z")))
+        XCTAssertNil(stats.averageFoldsPerDay(at: now))
+        stats.add(FoldEvent(state: .open, date: date("2026-11-03T23:00:00Z")))
+        XCTAssertEqual(stats.averageFoldsPerDay(at: now), 0)
+    }
+
+    func testAverageUsesLocalCalendarDaysAcrossDST() {
+        var calendar = utcCalendar()
+        calendar.timeZone = TimeZone(identifier: "America/New_York")!
+        // These two-day intervals contain 47 and 49 hours respectively.
+        for (first, second, today) in [
+            ("2026-03-07T12:00:00Z", "2026-03-08T12:00:00Z", "2026-03-09T04:00:00Z"),
+            ("2026-10-31T12:00:00Z", "2026-11-01T12:00:00Z", "2026-11-02T05:00:00Z"),
+        ] {
+            var stats = Statistics(calendar: calendar)
+            stats.add(FoldEvent(state: .closed, date: date(first)))
+            stats.add(FoldEvent(state: .closed, date: date(second)))
+            stats.add(FoldEvent(state: .closed, date: date(today)))
+            XCTAssertEqual(stats.averageFoldsPerDay(at: date(today)), 1)
+        }
+    }
+
     func testConcurrentIntentRunsAndRepeatedClosesAreAllRecorded() async throws {
         let url = try temporaryURL()
         let store = FoldStore(url: url)

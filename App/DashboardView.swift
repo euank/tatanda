@@ -46,6 +46,10 @@ struct DashboardView: View {
                             metric("Folds today", value: stats.today(at: now))
                             metric("Lifetime folds", value: stats.lifetime)
                             metric("Lifetime opens", value: stats.opens)
+                            metric("Average folds per day",
+                                   value: stats.averageFoldsPerDay(at: now)
+                                    .map { $0.formatted(.number.precision(.fractionLength(1))) } ?? "—",
+                                   subtitle: "Excludes today")
                         }
                         VStack(alignment: .leading, spacing: 16) {
                             Text("Fold history").font(.headline)
@@ -148,9 +152,14 @@ struct DashboardView: View {
     }
 
     private func metric(_ title: String, value: Int) -> some View {
+        metric(title, value: value.formatted())
+    }
+
+    private func metric(_ title: String, value: String, subtitle: String? = nil) -> some View {
         VStack(alignment: .leading, spacing: 6) {
-            Text(value.formatted()).font(.largeTitle.bold()).monospacedDigit()
+            Text(value).font(.largeTitle.bold()).monospacedDigit()
             Text(title).font(.subheadline).foregroundStyle(.secondary)
+            if let subtitle { Text(subtitle).font(.caption).foregroundStyle(.secondary) }
         }
         .frame(maxWidth: .infinity, alignment: .leading).padding()
         .background(.teal.opacity(0.10), in: RoundedRectangle(cornerRadius: 18))
