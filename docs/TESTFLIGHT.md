@@ -9,6 +9,7 @@ Configured December 27, 2026:
 - App Store Connect app: [Tatanda](https://appstoreconnect.apple.com/apps/6852732841/testflight), ID `6852732841`.
 - Apple Distribution certificate: `23G3T3ZPW9`, expires December 27, 2027.
 - App Store profile: `Tatanda App Store CI` (`47LQ828ZA9`), expires December 27, 2027.
+- Internal group: `Personal Testing`, automatic distribution enabled, account holder added as tester.
 - Dedicated team API key: `Tatanda TestFlight CI`, Developer role.
 - All six secrets below are configured in the GitHub `testflight` environment, restricted to `main`.
 - Local credential backups are under `~/.local/share/tatanda/testflight`, outside the checkout with restricted permissions.
@@ -64,6 +65,8 @@ Before replacing the development install, export your fold history with **Export
 
 ## Validation status
 
-Local shell/workflow checks and FoldCore tests do not validate App Store signing or acceptance. The first successful upload, Apple processing, and installation through TestFlight are still required to verify the complete path.
+[First upload run](https://github.com/euank/tatanda/actions/runs/52109090948) passed all 11 core tests, archived and signed the app, and passed upload validation on December 27, 2026. Apple subsequently rejected build `1.0 (1.1)` during processing with `ITMS-90626`: App Intent descriptions cannot contain “iPhone”. Both descriptions now use “device”; the in-app setup instructions retain the actual automation names.
+
+Upload success alone does not establish TestFlight availability. Confirm Apple processing and the build's availability in the internal group before reporting it ready to install.
 
 References: [Apple upload guide](https://developer.apple.com/help/app-store-connect/manage-builds/upload-builds/), [App Store profiles](https://developer.apple.com/help/account/provisioning-profiles/create-an-app-store-provisioning-profile/), and [internal testers](https://developer.apple.com/help/app-store-connect/test-a-beta-version/add-internal-testers/).

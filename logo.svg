@@ -1,0 +1,16 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1024" height="1024" viewBox="0 0 1024 1024">
+  <title>Folds — 畳</title>
+  <rect id="background" width="1024" height="1024" fill="#000"/>
+  <g fill="none" stroke="#ff006e" stroke-width="14">
+    <g id="left-panel" transform="matrix(1 .25 0 1 128 156)">
+      <path id="left-frame" stroke-width="20" d="M384 0H52 A52 52 0 0 0 0 52V564 A52 52 0 0 0 52 616H384"/>
+      <path id="field" d="M72 164H312V452H72Z M192 164V452 M72 308H312"/>
+    </g>
+    <g id="right-panel" transform="matrix(1 -.25 0 1 512 252)">
+      <path id="right-frame" stroke-width="20" d="M0 0H332 A52 52 0 0 1 384 52V564 A52 52 0 0 1 332 616H0"/>
+      <path id="cover" d="M72 218V164H312V218"/>
+      <path id="stack" d="M96 452V254H288V452 M96 320H288 M96 386H288 M64 452H320"/>
+    </g>
+  </g>
+  <path id="hinge" fill="white" d="M507 240.75L512 242 517 240.75V876.75L512 878 507 876.75Z"/>
+</svg>

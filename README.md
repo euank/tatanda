@@ -25,6 +25,18 @@ The core can also be tested on Linux:
 docker run --rm -v "$PWD:/work" -w /work swift:6.2 swift test
 ```
 
+## App icon
+
+`logo.svg` is the icon source. The default/light appearance preserves its pink-and-white artwork on black. The dark appearance uses the same artwork with a transparent background so iOS supplies the dark background. Both are exported at 1024×1024 and registered in `AppIcon.appiconset`.
+
+After changing the SVG, regenerate the committed PNG assets with CairoSVG and Pillow installed:
+
+```sh
+python3 scripts/generate-app-icons.py
+# Or, with Nix:
+nix-shell -p 'python3.withPackages (ps: [ ps.cairosvg ps.pillow ])' --run 'python3 scripts/generate-app-icons.py'
+```
+
 ## Enable counting
 
 Open the app once, then follow **Set up automatic counting**:
