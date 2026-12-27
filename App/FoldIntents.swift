@@ -4,7 +4,7 @@ import Foundation
 
 struct RecordCloseIntent: AppIntent {
     static let title: LocalizedStringResource = "Record Close"
-    static let description = IntentDescription("Record one iPhone closure in Tatanda. Use with the When iPhone is Closed automation.")
+    static let description = IntentDescription("Record one device closure in Tatanda. Use with an automation triggered when the device closes.")
     static var supportedModes: IntentModes { .background }
     static var authenticationPolicy: IntentAuthenticationPolicy { .alwaysAllowed }
     func perform() async throws -> some IntentResult {
@@ -19,7 +19,7 @@ struct RecordCloseIntent: AppIntent {
 
 struct RecordOpenIntent: AppIntent {
     static let title: LocalizedStringResource = "Record Open"
-    static let description = IntentDescription("Record one iPhone opening in Tatanda. Use with the When iPhone is Opened automation.")
+    static let description = IntentDescription("Record one device opening in Tatanda. Use with an automation triggered when the device opens.")
     static var supportedModes: IntentModes { .background }
     static var authenticationPolicy: IntentAuthenticationPolicy { .alwaysAllowed }
     func perform() async throws -> some IntentResult {
