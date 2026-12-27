@@ -4,6 +4,10 @@
 
 A native Swift app for counting iPhone Duo folds using Shortcuts automations. Each close counts as one fold; both opens and closes retain timestamps. The dashboard displays today's folds, lifetime folds and opens, recent events, and daily/weekly/monthly charts with earlier/later navigation.
 
+## Install with TestFlight
+
+The TestFlight distribution workflow and one-time Apple/GitHub setup are documented in [TestFlight setup](docs/TESTFLIGHT.md). Once configured, install and update through Apple’s TestFlight app.
+
 ## Build
 
 Open `Tatanda.xcodeproj` with Xcode and the iOS 27.2 SDK (or newer). Select the Tatanda scheme, select your signing team for `com.nixek.tatanda`, and run on iPhone Duo. The app has no external package dependencies; FoldCore is the local Swift package.

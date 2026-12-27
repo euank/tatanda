@@ -1,5 +1,7 @@
 # Private Actions build and device signing
 
+For installation through TestFlight, see [TestFlight setup](TESTFLIGHT.md). The development signing below is a separate USB installation path.
+
 Repository: https://github.com/euank/tatanda (private).
 
 `Build Tatanda` uses the `xcode-27` runner and Xcode 27.2, the same build environment used by the personal KeePassium repository. Pushes to main run the Swift core tests and build an unsigned device IPA. A manual run with `sign=true` additionally signs it for registered devices.
