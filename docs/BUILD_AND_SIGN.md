@@ -38,3 +38,7 @@ Local signing material is kept outside the checkout under `~/.local/share/tatand
 ## First verified installation
 
 [Signed Actions run 46351151298](https://github.com/euank/tatanda/actions/runs/46351151298) passed tests, built the device app, signed it, and verified its signature. The resulting IPA was installed successfully over USB on the paired iPhone running iOS 27.2.1 on November 30, 2026. Developer Mode was already enabled. Physical fold automation testing remains a separate on-device check.
+
+## Export-enabled update
+
+[Signed Actions run 52111902687](https://github.com/euank/tatanda/actions/runs/52111902687) built commit `c98bf99` and installed version `1.0 (10)` over the existing development build `1.0 (4)` on December 27, 2026 using `ideviceinstaller upgrade`. The device reported `InstallComplete`, and querying the installed app confirmed build `10`. This build includes CSV export and the new default/dark icon. No uninstall was performed. Confirm history in the dashboard and save an export before replacing it with TestFlight build `1.0 (3.1)`.

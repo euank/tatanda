@@ -67,6 +67,8 @@ Before replacing the development install, export your fold history with **Export
 
 [First upload run](https://github.com/euank/tatanda/actions/runs/52109090948) passed all 11 core tests, archived and signed the app, and passed upload validation on December 27, 2026. Apple subsequently rejected build `1.0 (1.1)` during processing with `ITMS-90626`: App Intent descriptions cannot contain “iPhone”. Both descriptions now use “device”; the in-app setup instructions retain the actual automation names.
 
+[Build 1.0 (3.1)](https://github.com/euank/tatanda/actions/runs/52110413834), from commit `c98bf99`, uploaded successfully and completed Apple processing on December 27, 2026. App Store Connect shows it as **Testing** in `Personal Testing` with one tester and a 90-day availability period. This build includes the corrected App Intent descriptions, CSV export, and the new default/dark icon assets. Installation and data retention on the phone remain on-device checks.
+
 Upload success alone does not establish TestFlight availability. Confirm Apple processing and the build's availability in the internal group before reporting it ready to install.
 
 References: [Apple upload guide](https://developer.apple.com/help/app-store-connect/manage-builds/upload-builds/), [App Store profiles](https://developer.apple.com/help/account/provisioning-profiles/create-an-app-store-provisioning-profile/), and [internal testers](https://developer.apple.com/help/app-store-connect/test-a-beta-version/add-internal-testers/).
