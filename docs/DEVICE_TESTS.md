@@ -7,6 +7,8 @@
 - Manually run only Record Close several times: each invocation must remain recorded even without corresponding opens.
 - Open the dashboard repeatedly without folding: counts must not change. New events while viewing should offer Refresh, with no history scan until requested.
 - Verify Recent events starts collapsed; tap to expand and collapse the list and timestamp explanation. Check the disclosure with VoiceOver and with empty history.
+- Verify the heading reads Fold stats. The main setup prompt should appear for empty history or only one event type, and disappear after refresh once both types have been recorded, even if one type is absent from the last 20 events. Setup must remain reachable from More, including after a read failure.
+- Verify Export all data is the final section below Recent events, including when expanded, and remains accessible with empty history or a read failure.
 - Test empty history, large history, all three chart periods, earlier/later pages, midnight, time-zone changes, large Dynamic Type, VoiceOver, dark mode, and both displays.
 - Tap Export all data and save the CSV to Files; verify every event is included regardless of chart period, including more than 20 events and duplicates. Test empty history, cancellation, repeated exports, VoiceOver, and sharing on both displays. Confirm corrupt history shows an export error and no share sheet.
 - Check write errors with unavailable storage, partial-tail recovery, and corrupt records. Never overwrite valid history as error recovery.

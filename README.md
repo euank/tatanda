@@ -47,9 +47,11 @@ Open the app once, then follow **Set up automatic counting**:
 
 The trigger is reported to require iOS 27.2+. Depending on the Shortcuts UI, use + → Edit → Search → Automation to find it. This setup is user-controlled; the app cannot create personal automations automatically.
 
+The dashboard setup prompt disappears after the history contains at least one open and one close. This is a heuristic, not a check of the Shortcuts configuration; manually running the actions also counts. Setup instructions remain available from the **More** toolbar menu. Refresh after recording to update the prompt.
+
 ## Export all data
 
-Tap **Export all data** on the dashboard, then choose **Save to Files** or another destination in the share sheet. The UTF-8 CSV includes every recorded open and close, regardless of the selected chart period, in recording order. Duplicate events are preserved. Empty history exports just the header.
+Tap **Export all data** at the bottom of the dashboard, then choose **Save to Files** or another destination in the share sheet. The UTF-8 CSV includes every recorded open and close, regardless of the selected chart period, in recording order. Duplicate events are preserved. Empty history exports just the header.
 
 The version 1 format has two columns: `state` (`open` or `closed`) and `timestamp_unix_seconds` (UTC seconds since 1970-01-01, including fractional seconds at the stored precision). Import it as comma-separated data in a spreadsheet or parse the timestamp as a Double in a script. All dashboard counts can be reconstructed from these events. Tatanda does not currently have an in-app import button.
 
@@ -64,6 +66,8 @@ Record layout: magic `TF` (2 bytes), version `1` (1), state (1; closed=0/open=1)
 The shared actor serializes operations within the app process, including concurrent intents. Do not move recording into an extension or another process without adding cross-process locking. A failed append is truncated back to its previous length. An incomplete tail is discarded at next open. Full-record corruption produces a dashboard error and is not silently erased. Each event is synced for durability; sudden power loss remains subject to filesystem guarantees.
 
 History lives in Application Support/Tatanda/events-v1.bin. iOS protection permits access after the first device unlock following reboot. There is no network access, analytics, or location access; normal OS backups may include the file. No continuous background mode or sensor polling is required. Actual energy use still needs measurement on hardware.
+
+History is local and does not sync between devices, but it is not excluded from system backups. A migration or backup restore that includes Tatanda's app data can carry the history to a new device. A fresh installation without restored app data starts empty. Keep a CSV export before switching devices, and verify both Shortcuts automations on the new device. See [Apple's file storage guidance](https://developer.apple.com/documentation/foundation/using-the-file-system-effectively).
 
 Opening or refreshing the dashboard, or explicitly exporting, scans the log off the main actor. Scanning is O(events), memory is O(days), with the last 20 events retained for display. A recording action marks the visible dashboard stale; it does not scan history. Counts use the current local calendar/time zone at refresh; week boundaries follow that calendar. Lifetime means all recorded history since setup.
 

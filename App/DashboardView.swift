@@ -29,15 +29,12 @@ struct DashboardView: View {
             ScrollView {
                 VStack(alignment: .leading, spacing: 24) {
                     VStack(alignment: .leading, spacing: 8) {
-                        Text("Every fold, a little history.").font(.title2.bold())
+                        Text("Fold stats").font(.title2.bold())
                         Text("Recorded by your Shortcuts automations. One close counts as one fold.")
                             .foregroundStyle(.secondary)
-                        Button("Set up automatic counting", systemImage: "bolt.fill") { showSetup = true }
-                        Button("Export all data", systemImage: "square.and.arrow.up") {
-                            Task { await exportAllData() }
+                        if let stats = statistics, stats.lifetime == 0 || stats.opens == 0 {
+                            Button("Set up automatic counting", systemImage: "bolt.fill") { showSetup = true }
                         }
-                        .disabled(exporting || showExport)
-                        if exporting { ProgressView("Preparing export…") }
                     }
                     if let error {
                         Label(error, systemImage: "exclamationmark.triangle")
@@ -96,13 +93,27 @@ struct DashboardView: View {
                                 .font(.footnote).foregroundStyle(.secondary)
                         }
                     } else if loading { ProgressView("Reading fold history…") }
+                    Divider()
+                    VStack(alignment: .leading, spacing: 8) {
+                        Button("Export all data", systemImage: "square.and.arrow.up") {
+                            Task { await exportAllData() }
+                        }
+                        .disabled(exporting || showExport)
+                        if exporting { ProgressView("Preparing export…") }
+                    }
+                    .font(.subheadline)
                 }
                 .padding()
                 .frame(maxWidth: 720)
                 .frame(maxWidth: .infinity)
             }
             .navigationTitle("Tatanda")
-            .toolbar { Button("Refresh", systemImage: "arrow.clockwise") { Task { await refresh() } } }
+            .toolbar {
+                Button("Refresh", systemImage: "arrow.clockwise") { Task { await refresh() } }
+                Menu("More", systemImage: "ellipsis.circle") {
+                    Button("Set up automatic counting", systemImage: "bolt.fill") { showSetup = true }
+                }
+            }
             .refreshable { await refresh() }
             .task { await refresh() }
             .onChange(of: scenePhase) { _, phase in
